@@ -1,7 +1,7 @@
 {
   "app": "studiobocabello",
   "version": 1,
-  "publishedAt": "2026-12-19T17:37:59-03:00",
+  "exportedAt": "2026-12-19T21:47:19.454Z",
   "store": "Bocabello Store",
   "listings": [
     {
@@ -9,8 +9,8 @@
       "name": "Shimpaku Shohin em formação",
       "speciesId": "shimpaku",
       "category": "Pré-bonsai",
-      "priceBRL": 590,
-      "ageYears": 6,
+      "priceBRL": 15900,
+      "ageYears": 36,
       "heightCm": 18,
       "pot": "Vaso de treino de cerâmica, 15 cm",
       "style": "Shohin",
@@ -252,5 +252,6 @@
     "studioName": "Studio Bocabello",
     "contactTitle": "Para saber mais, entre em contato.",
     "contactText": "Chame para inscrição, acesso on-line e local das aulas presenciais."
-  }
+  },
+  "publishedAt": "2026-12-19T21:47:19.454Z"
 }
