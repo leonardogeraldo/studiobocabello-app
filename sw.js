@@ -1,7 +1,7 @@
 /* Studio Bocabello — service worker (PWA)
    Cache versionado: troque o sufixo (v1 -> v2...) a cada publicação
    para limpar os caches antigos no activate. */
-const CACHE_NAME = 'bocabello-v2';
+const CACHE_NAME = 'bocabello-v3';
 
 const CORE_ASSETS = [
   './',

@@ -141,6 +141,36 @@
     input::placeholder, textarea::placeholder {
       color: #7d766c;
     }
+
+    /* Comparador antes/depois (ficha da planta) */
+    .compare-slider-wrap { position: relative; overflow: hidden; border-radius: 1rem; aspect-ratio: 4 / 3; background: #1a1a1a; }
+    .compare-slider-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .compare-before { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
+    .compare-handle { position: absolute; top: 0; bottom: 0; width: 2px; background: #c9a96e; left: 50%; transform: translateX(-1px); pointer-events: none; }
+    input[type="range"].compare-range { accent-color: #c9a96e; }
+
+    /* Certificado de trilha (papel claro, mesmo com o app escuro) */
+    .certificate-paper {
+      background: #fffdf7; color: #292524; border: 3px double #c9a96e;
+      border-radius: 12px; padding: 28px 22px; text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .certificate-paper .cert-title { font-family: 'Playfair Display', Georgia, serif; letter-spacing: 0.04em; }
+    .certificate-paper .cert-rule { height: 2px; background: linear-gradient(90deg, transparent, #c9a96e, transparent); margin: 12px auto; width: 72%; }
+    .certificate-paper .cert-name { font-family: 'Playfair Display', Georgia, serif; border-bottom: 1px solid #c9a96e; display: inline-block; min-width: 70%; padding: 2px 10px 4px; }
+
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #ffffff !important; }
+      body * { visibility: hidden !important; }
+      #certificate-print, #certificate-print * { visibility: visible !important; }
+      #certificate-print {
+        position: fixed !important; inset: 0 !important; margin: auto !important;
+        width: 100% !important; max-width: 100% !important; box-shadow: none !important;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="flex items-center justify-center min-h-screen sm:p-6">
@@ -312,6 +342,27 @@
       </div>
     </div>
 
+    <!-- Modal: Ficha da Planta (editar) -->
+    <div id="modal-plant-ficha" class="hidden fixed sm:absolute inset-0 bg-black/45 backdrop-blur-[2px] z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-plant-ficha-content" class="bg-rice w-full sm:rounded-3xl rounded-t-3xl p-5 shadow-2xl max-h-[90%] overflow-y-auto animate-fade">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+
+    <!-- Modal: Trabalho do Histórico (adicionar/editar) -->
+    <div id="modal-work-event" class="hidden fixed sm:absolute inset-0 bg-black/45 backdrop-blur-[2px] z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-work-event-content" class="bg-rice w-full sm:rounded-3xl rounded-t-3xl p-5 shadow-2xl max-h-[90%] overflow-y-auto animate-fade">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+
+    <!-- Modal: Certificado de Trilha -->
+    <div id="modal-certificate" class="hidden fixed sm:absolute inset-0 bg-black/45 backdrop-blur-[2px] z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-certificate-content" class="bg-rice w-full sm:rounded-3xl rounded-t-3xl p-5 shadow-2xl max-h-[92%] overflow-y-auto animate-fade">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+
     <!-- Toast de Notificação (substitui alert()) -->
     <div id="toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-50 bg-[#242424] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap animate-fade">
       <span id="toast-icon">✓</span>
@@ -346,7 +397,18 @@
           waterDue: false,
           icon: '🌲',
           age: '14 anos',
-          pot: 'Tokoname oval não esmaltado'
+          pot: 'Tokoname oval não esmaltado',
+          ageYears: 14,
+          heightCm: 38,
+          potMaterial: 'Tokoname',
+          potSize: '30 cm, oval',
+          style: 'Moyogi',
+          origin: 'Compra',
+          acquiredAt: '2023-09-10',
+          workHistory: [
+            { id: 'w-seed-1', date: '2026-11-08', type: 'Foto', description: 'Foto de registro antes do mekiri de primavera.', photo: '' },
+            { id: 'w-seed-2', date: '2026-09-20', type: 'Transplante', description: 'Troca de substrato (akadama/pomes/kiryuzuna) e poda de raízes de 1/3.', photo: '' }
+          ]
         },
         {
           id: 'b2',
@@ -360,7 +422,15 @@
           waterDue: true,
           icon: '🌳',
           age: '9 anos',
-          pot: 'Cerâmica rústica esmaltada azul'
+          pot: 'Cerâmica rústica esmaltada azul',
+          ageYears: 9,
+          heightCm: 45,
+          potMaterial: 'Cerâmica esmaltada',
+          potSize: '28 cm',
+          style: 'Moyogi',
+          origin: 'Muda',
+          acquiredAt: '2021-03-15',
+          workHistory: []
         },
         {
           id: 'b3',
@@ -374,7 +444,15 @@
           waterDue: true,
           icon: '🍁',
           age: '6 anos',
-          pot: 'Vaso de treinamento fundo'
+          pot: 'Vaso de treinamento fundo',
+          ageYears: 6,
+          heightCm: 30,
+          potMaterial: 'Plástico (treino)',
+          potSize: '25 cm',
+          style: 'Outro',
+          origin: 'Compra',
+          acquiredAt: '2025-06-01',
+          workHistory: []
         }
       ],
       diaryEntries: [
@@ -467,6 +545,8 @@
         dailyBonusDate: null
       },
       completedLessonIds: [],
+      studentName: '', // nome do aluno para os certificados de trilha
+      levelCertificates: {}, // nível -> 'YYYY-MM-DD' da primeira conclusão da trilha
       lessons: [
         {
           id: 'l1',
@@ -752,6 +832,16 @@
         { question: 'Quando revisar a dobra?', options: ['Em 3 a 6 meses', 'Nunca', 'Após 5 anos'], correctIndex: 0, explanation: 'A revisão confirma se a posição se fixou sem dano.' }
       ]
     };
+
+    // Constantes da ficha/histórico: declaradas antes de loadState() porque
+    // mergeState() -> normalizePlant() as usa já no carregamento inicial.
+    // (PLANT_STYLES, PLANT_ORIGINS, POT_MATERIALS e WORK_EVENT_* são declaradas junto ao estado inicial.)
+    const PLANT_STYLES = ['Moyogi', 'Chokkan', 'Kengai', 'Literati/Bunjin', 'Shohin', 'Cascata', 'Floresta', 'Outro'];
+    const PLANT_ORIGINS = ['Muda', 'Yamadori', 'Compra', 'Presente', 'Outro'];
+    const POT_MATERIALS = ['Cerâmica esmaltada', 'Cerâmica não esmaltada', 'Tokoname', 'Plástico (treino)', 'Madeira', 'Cimento', 'Outro'];
+    const WORK_EVENT_TYPES = ['Poda', 'Transplante', 'Aramação', 'Desfolha', 'Adubação', 'Foto', 'Outro'];
+    const WORK_EVENT_ICONS = { 'Poda': '✂️', 'Transplante': '🪴', 'Aramação': '〰️', 'Desfolha': '🍃', 'Adubação': '🌿', 'Foto': '📷', 'Outro': '📝' };
+    const CERT_LEVELS = ['Iniciante', 'Intermediário', 'Avançado', 'Especialista'];
 
     let state = loadState();
     let pendingAIAnalysis = null;
@@ -1753,13 +1843,24 @@
         completedLessonIds: Array.isArray(parsed.completedLessonIds) ? parsed.completedLessonIds : [],
         masterRequests: Array.isArray(parsed.masterRequests) ? parsed.masterRequests : JSON.parse(JSON.stringify(DEFAULT_STATE.masterRequests)),
         bonsais: Array.isArray(parsed.bonsais)
-          ? parsed.bonsais.map(b => ({ ...(b || {}), speciesId: (b && typeof b.speciesId === 'string' && b.speciesId) ? b.speciesId : null }))
-          : JSON.parse(JSON.stringify(DEFAULT_STATE.bonsais)),
+          ? parsed.bonsais.map(b => normalizePlant(b))
+          : JSON.parse(JSON.stringify(DEFAULT_STATE.bonsais)).map(b => normalizePlant(b)),
         diaryEntries: Array.isArray(parsed.diaryEntries) ? parsed.diaryEntries : JSON.parse(JSON.stringify(DEFAULT_STATE.diaryEntries)),
         careDone: (parsed.careDone && typeof parsed.careDone === 'object' && !Array.isArray(parsed.careDone)) ? parsed.careDone : {},
+        studentName: typeof parsed.studentName === 'string' ? parsed.studentName : '',
+        levelCertificates: (parsed.levelCertificates && typeof parsed.levelCertificates === 'object' && !Array.isArray(parsed.levelCertificates))
+          ? Object.fromEntries(Object.entries(parsed.levelCertificates).filter(([k, v]) => CERT_LEVELS.includes(k) && typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)))
+          : {},
         lessons: mergeLessons(parsed.lessons)
       };
       if (!['colecao', 'diario', 'aulas', 'calendario', 'especies', 'store', 'rega'].includes(st.activeTab)) st.activeTab = 'colecao';
+      // Backfill: níveis já concluídos em estados antigos ganham certificado com a data de hoje.
+      CERT_LEVELS.forEach(level => {
+        const list = st.lessons.filter(l => l.level === level);
+        if (list.length > 0 && list.every(l => st.completedLessonIds.includes(l.id)) && !st.levelCertificates[level]) {
+          st.levelCertificates[level] = todayKey();
+        }
+      });
       if (!st.bonsais.find(b => b.id === st.selectedBonsaiId)) {
         st.selectedBonsaiId = st.bonsais[0] ? st.bonsais[0].id : DEFAULT_STATE.selectedBonsaiId;
       }
@@ -1776,10 +1877,20 @@
       return attachLessonQuizzes(JSON.parse(JSON.stringify(DEFAULT_STATE)));
     }
 
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+        persistState();
+        return true;
+      } catch (e) {
+        if (isQuotaError(e)) {
+          showToast('⚠️ Armazenamento cheio: não consegui salvar. Exporte um backup e apague fotos antigas do histórico.', '⚠️');
+        }
+        return false;
+      }
     }
 
     /* ===========================
@@ -1916,6 +2027,7 @@
                         <span class="px-2 py-0.5 rounded-md bg-rice text-stone-300 text-[10px] font-medium">${b.type}</span>
                         <span class="px-2 py-0.5 rounded-md bg-moss-soft/80 text-moss text-[10px] font-medium">${b.stage}</span>
                         ${guideSpeciesChip(b)}
+                        ${fichaChipHTML(b)}
                       </div>
 
                       ${masterPendingChip(b.id)}
@@ -1931,7 +2043,10 @@
                         <span class="${b.waterDue ? 'text-terra-dark font-medium' : 'text-stone-400'}">
                           ${b.waterDue ? '💧 ' : '✓ '}${b.waterStatus}
                         </span>
-                        <span class="text-moss font-semibold">Abrir diário →</span>
+                        <span class="flex items-center gap-2">
+                          <button onclick="event.stopPropagation(); openPlantFicha('${b.id}')" class="px-2.5 py-1 rounded-full bg-rice border border-rice-subtle text-moss-dark text-[10px] font-semibold hover:border-terra/40 transition">📋 Ficha</button>
+                          <span class="text-moss font-semibold">Abrir diário →</span>
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1973,7 +2088,15 @@
         waterDue: true,
         icon: icons[type] || '🪴',
         age: 'Nova aquisição',
-        pot: 'Vaso padrão'
+        pot: 'Vaso padrão',
+        ageYears: null,
+        heightCm: null,
+        potMaterial: '',
+        potSize: '',
+        style: '',
+        origin: '',
+        acquiredAt: todayKey(),
+        workHistory: []
       };
 
       state.bonsais.unshift(newBonsai);
@@ -2274,7 +2397,7 @@
     }
 
     /* ---- Backup de dados (exportar / importar / apagar) ---- */
-    const KNOWN_STATE_FIELDS = ['activeTab', 'bonsais', 'diaryEntries', 'lessons', 'quizStats', 'masterRequests', 'completedLessonIds', 'selectedBonsaiId', 'speciesFilters', 'storeFilters', 'lessonFilters', 'calendarCursor', 'selectedCalendarDate', 'aulasSubTab', 'quizFilterLevel', 'currentChallengeIndex', 'wateringWizard', 'careDone'];
+    const KNOWN_STATE_FIELDS = ['activeTab', 'bonsais', 'diaryEntries', 'lessons', 'quizStats', 'masterRequests', 'completedLessonIds', 'selectedBonsaiId', 'speciesFilters', 'storeFilters', 'lessonFilters', 'calendarCursor', 'selectedCalendarDate', 'aulasSubTab', 'quizFilterLevel', 'currentChallengeIndex', 'wateringWizard', 'careDone', 'studentName', 'levelCertificates'];
 
     function hasKnownStateFields(obj) {
       if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
@@ -2541,6 +2664,10 @@
             </div>
           </div>
 
+          <!-- Ficha completa + histórico de trabalhos -->
+          ${renderPlantFichaCard(selected)}
+          ${renderWorkHistoryCard(selected)}
+
           <!-- Seção Análise de Saúde com IA -->
           <div class="bg-[#1f1f1f] rounded-3xl p-4 border border-rice-subtle shadow-sm space-y-3">
             <div class="flex items-center justify-between">
@@ -2659,6 +2786,7 @@
       state.selectedBonsaiId = id;
       pendingAIAnalysis = null;
       uploadedPhotoPreview = null;
+      compareSelection = { plantId: null, ids: [] };
       saveState();
       renderApp();
     }
@@ -3212,6 +3340,8 @@
 
           <p class="text-[11px] text-stone-400 px-1">${stats.solvedIds.length} de ${CHALLENGES.length} desafios resolvidos • ${state.completedLessonIds.length} de ${state.lessons.length} aulas concluídas</p>
 
+          ${earnedCertificates().length ? `<button onclick="switchAulasSubTab('trilha')" class="w-full py-2.5 rounded-2xl bg-terra-light border border-terra/30 text-terra-dark text-xs font-bold hover:border-terra transition">🏆 ${earnedCertificates().length} ${earnedCertificates().length === 1 ? 'certificado conquistado' : 'certificados conquistados'} — ver na Trilha</button>` : ''}
+
           <!-- Desafio do dia -->
           ${!isDaily ? `
             <button onclick="goToDailyChallenge()" class="w-full py-2.5 rounded-2xl bg-terra text-[#1a1a1a] text-xs font-bold shadow-sm hover:bg-terra-dark transition">
@@ -3438,6 +3568,8 @@
             <p class="text-xs text-stone-400">Evolua sua técnica por nível e espécie • ${state.completedLessonIds.length} de ${state.lessons.length} aulas concluídas</p>
           </div>
 
+          ${renderCertificatesCard()}
+
           <!-- Filtros -->
           <div class="space-y-2">
             <div class="flex gap-1.5 overflow-x-auto pb-1">
@@ -3551,6 +3683,7 @@
           }).join('')}
           ${completed ? `
             <p class="text-xs text-moss font-semibold text-center">Aula concluída — XP já concedido. 🎉</p>
+            ${isLevelComplete(lesson.level) ? `<button onclick="openCertificate('${lesson.level}')" class="w-full py-2.5 rounded-xl bg-terra text-[#1a1a1a] text-xs font-bold hover:bg-terra-dark transition">🏆 Ver certificado da trilha ${lesson.level}</button>` : ''}
           ` : `
             <button onclick="verifyLessonQuiz('${lesson.id}')" class="w-full py-2.5 rounded-xl bg-terra text-[#1a1a1a] text-xs font-bold hover:bg-terra-dark transition">
               Verificar respostas
@@ -3637,7 +3770,12 @@
         state.completedLessonIds.push(lessonId);
         const xp = LESSON_XP[lesson.level] || 30;
         state.quizStats.xp += xp;
-        showToast(`Aula concluída! +${xp} XP`, '🎉');
+        const newlyCertified = ensureLevelCertificates();
+        if (newlyCertified.includes(lesson.level)) {
+          showToast(`🏆 Trilha ${lesson.level} concluída! Certificado liberado (+${xp} XP)`, '🎉');
+        } else {
+          showToast(`Aula concluída! +${xp} XP`, '🎉');
+        }
       } else if (!allCorrect) {
         showToast('Quase! Reveja as respostas marcadas', '🌱');
       }
@@ -4594,6 +4732,7 @@
     }
 
     function renderEspecies(container) {
+      if (especiesSubView === 'calculadoras') { renderCalculadoras(container); return; }
       const f = state.speciesFilters;
       const hasFilters = f.search || f.region !== 'Todas' || f.placement !== 'Todos' || f.category !== 'Todas';
       container.innerHTML = `
@@ -4602,6 +4741,15 @@
             <h2 class="text-lg font-bold text-moss-dark">Guia de Espécies</h2>
             <p class="text-xs text-stone-400">Sol, região do Brasil, riscos e calendário de cultivo por espécie</p>
           </div>
+
+          <!-- Calculadoras de bancada -->
+          <button onclick="goCalculadoras()" class="w-full p-4 rounded-3xl bg-[#1f1f1f] border border-terra/40 shadow-sm text-left hover:border-terra transition flex items-center justify-between gap-3">
+            <span>
+              <span class="block text-sm font-bold text-moss-dark">🧮 Calculadoras de bancada</span>
+              <span class="block text-[11px] text-stone-400 mt-0.5">Mistura de substrato, diluição e proporção de vaso</span>
+            </span>
+            <span class="px-3 py-1.5 rounded-full bg-terra text-[#1a1a1a] text-[11px] font-bold shrink-0">Abrir →</span>
+          </button>
 
           <!-- Busca -->
           <div class="relative">
@@ -5232,6 +5380,1029 @@
         fallback();
       }
     }
+
+    /* ===========================
+       10. FICHA COMPLETA DA PLANTA + HISTÓRICO DE TRABALHOS
+       =========================== */
+    // (PLANT_STYLES, PLANT_ORIGINS, POT_MATERIALS e WORK_EVENT_* são declaradas junto ao estado inicial.)
+
+    // Estado volátil da ficha/histórico (nunca salvo)
+    let workEventForm = { plantId: null, eventId: null, photo: '', photoChanged: false };
+    let compareSelection = { plantId: null, ids: [] };
+
+    function parseNumBR(v) {
+      if (v === null || v === undefined || v === '') return null;
+      const n = parseFloat(String(v).replace(',', '.'));
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function normalizeWorkEvent(ev) {
+      const e = (ev && typeof ev === 'object') ? ev : {};
+      return {
+        id: (typeof e.id === 'string' && e.id) ? e.id : ('w' + Date.now() + Math.random().toString(36).slice(2, 7)),
+        date: (typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) ? e.date : todayKey(),
+        type: WORK_EVENT_TYPES.includes(e.type) ? e.type : 'Outro',
+        description: typeof e.description === 'string' ? e.description : '',
+        photo: (typeof e.photo === 'string' && e.photo.indexOf('data:image/') === 0) ? e.photo : ''
+      };
+    }
+
+    // Garante os campos novos da ficha em plantas antigas, sem remover nada.
+    function normalizePlant(b) {
+      const plant = { ...(b || {}) };
+      plant.speciesId = (typeof plant.speciesId === 'string' && plant.speciesId) ? plant.speciesId : null;
+      let ageYears = parseNumBR(plant.ageYears);
+      if (ageYears === null && typeof plant.age === 'string') {
+        const m = plant.age.match(/(\d+(?:[.,]\d+)?)/);
+        if (m) ageYears = parseNumBR(m[1]);
+      }
+      plant.ageYears = ageYears;
+      plant.heightCm = parseNumBR(plant.heightCm);
+      plant.potMaterial = typeof plant.potMaterial === 'string' ? plant.potMaterial : '';
+      plant.potSize = typeof plant.potSize === 'string' ? plant.potSize : '';
+      plant.style = PLANT_STYLES.includes(plant.style) ? plant.style : '';
+      plant.origin = PLANT_ORIGINS.includes(plant.origin) ? plant.origin : '';
+      plant.acquiredAt = (typeof plant.acquiredAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(plant.acquiredAt)) ? plant.acquiredAt : '';
+      plant.workHistory = Array.isArray(plant.workHistory) ? plant.workHistory.map(normalizeWorkEvent) : [];
+      return plant;
+    }
+
+    function getPlantWorkHistory(plant) {
+      if (!plant || !Array.isArray(plant.workHistory)) return [];
+      return plant.workHistory.slice().sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+    }
+
+    function plantPotLabel(plant) {
+      const parts = [plant.potMaterial, plant.potSize].filter(Boolean);
+      if (parts.length) return parts.join(' · ');
+      return plant.pot || '—';
+    }
+
+    function plantAgeLabel(plant) {
+      if (plant.ageYears !== null && plant.ageYears !== undefined) return `${String(plant.ageYears).replace('.', ',')} anos (estimada)`;
+      return plant.age || '—';
+    }
+
+    function timeAtHomeLabel(plant) {
+      if (!plant.acquiredAt) return '';
+      const start = new Date(plant.acquiredAt + 'T12:00:00');
+      const now = new Date();
+      let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+      if (now.getDate() < start.getDate()) months -= 1;
+      if (months < 0) return '';
+      if (months < 1) return 'menos de 1 mês na coleção';
+      if (months < 12) return `${months} ${months === 1 ? 'mês' : 'meses'} na coleção`;
+      const years = Math.floor(months / 12);
+      const rest = months % 12;
+      return `${years} ${years === 1 ? 'ano' : 'anos'}${rest ? ' e ' + rest + (rest === 1 ? ' mês' : ' meses') : ''} na coleção`;
+    }
+
+    function fichaChipHTML(plant) {
+      const chips = [];
+      if (plant.style) chips.push(`<span class="px-2 py-0.5 rounded-md bg-terra-light text-terra-dark text-[10px] font-medium">${escMaster(plant.style)}</span>`);
+      if (plant.heightCm) chips.push(`<span class="px-2 py-0.5 rounded-md bg-rice text-stone-300 text-[10px] font-medium">${String(plant.heightCm).replace('.', ',')} cm</span>`);
+      return chips.join('');
+    }
+
+    function openPlantFicha(plantId) {
+      state.selectedBonsaiId = plantId;
+      state.activeTab = 'diario';
+      compareSelection = { plantId: null, ids: [] };
+      saveState();
+      renderApp();
+      setTimeout(() => {
+        const el = document.getElementById('plant-ficha-card');
+        if (el && typeof el.scrollIntoView === 'function') {
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        }
+      }, 60);
+    }
+
+    function renderPlantFichaCard(plant) {
+      const sp = getSpeciesById(plant.speciesId);
+      const home = timeAtHomeLabel(plant);
+      const cell = (label, value) => `
+        <div class="p-3 rounded-2xl bg-rice border border-rice-subtle">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-0.5">${label}</p>
+          <p class="text-xs font-semibold text-moss-dark leading-relaxed">${value}</p>
+        </div>`;
+      return `
+        <div id="plant-ficha-card" class="bg-[#1f1f1f] rounded-3xl p-4 border border-terra/30 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-moss-dark">📋 Ficha da planta</h3>
+              <p class="text-[10px] text-stone-400">${escMaster(plant.icon || '🪴')} ${escMaster(plant.name)} · <span class="italic">${escMaster(plant.species)}</span>${sp ? ' · Guia: ' + escMaster(sp.name) : ''}</p>
+            </div>
+            <button onclick="openPlantFichaEditor('${plant.id}')" class="px-3 py-1.5 rounded-full bg-terra text-[#1a1a1a] text-[11px] font-semibold shrink-0 hover:bg-terra-dark transition">✏️ Editar ficha</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${cell('Idade estimada', escMaster(plantAgeLabel(plant)))}
+            ${cell('Altura', plant.heightCm ? escMaster(String(plant.heightCm).replace('.', ',')) + ' cm' : '—')}
+            ${cell('Vaso', escMaster(plantPotLabel(plant)))}
+            ${cell('Estilo', escMaster(plant.style || 'Não informado'))}
+            ${cell('Origem', escMaster(plant.origin || 'Não informada'))}
+            ${cell('Aquisição', plant.acquiredAt ? formatDateBR(plant.acquiredAt) + (home ? `<span class="block text-[10px] font-normal text-stone-400">${escMaster(home)}</span>` : '') : '—')}
+            ${cell('Tipo · Estágio', escMaster(plant.type || '—') + ' · ' + escMaster(plant.stage || '—'))}
+            ${cell('Saúde', escMaster(String(plant.health)) + '/100')}
+          </div>
+          <button onclick="goCalculadoras()" class="w-full py-2 rounded-xl bg-rice border border-rice-subtle text-moss-dark text-[11px] font-semibold hover:border-terra/40 transition">🧮 Calculadoras de bancada (substrato, diluição e vaso) →</button>
+        </div>`;
+    }
+
+    function fichaSelectOptions(list, current, emptyLabel) {
+      const opts = list.map(v => `<option value="${escMaster(v)}" ${v === current ? 'selected' : ''}>${escMaster(v)}</option>`).join('');
+      return `<option value="" ${!current ? 'selected' : ''}>${emptyLabel}</option>${opts}`;
+    }
+
+    function openPlantFichaEditor(plantId) {
+      const plant = state.bonsais.find(b => b.id === plantId);
+      if (!plant) return;
+      const inputCls = 'w-full px-3 py-2.5 rounded-xl bg-[#1f1f1f] border border-rice-subtle text-sm focus:outline-none focus:border-terra';
+      const labelCls = 'block text-xs font-medium text-stone-300 mb-1';
+      document.getElementById('modal-plant-ficha-content').innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-moss-dark">Ficha — ${escMaster(plant.name)}</h3>
+          <button onclick="closeModal('modal-plant-ficha')" class="w-8 h-8 rounded-full bg-rice-subtle flex items-center justify-center text-stone-300 font-bold">✕</button>
+        </div>
+        <form onsubmit="savePlantFicha(event, '${plant.id}')" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="${labelCls}">Idade estimada (anos)</label>
+              <input type="number" id="ficha-age-years" min="0" step="0.5" inputmode="decimal" value="${plant.ageYears === null || plant.ageYears === undefined ? '' : plant.ageYears}" placeholder="Ex: 8" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="${labelCls}">Altura (cm)</label>
+              <input type="number" id="ficha-height-cm" min="0" step="0.5" inputmode="decimal" value="${plant.heightCm === null || plant.heightCm === undefined ? '' : plant.heightCm}" placeholder="Ex: 32" class="${inputCls}" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="${labelCls}">Vaso — material</label>
+              <select id="ficha-pot-material" class="${inputCls}">${fichaSelectOptions(POT_MATERIALS, plant.potMaterial || '', 'Não informado')}</select>
+            </div>
+            <div>
+              <label class="${labelCls}">Vaso — tamanho</label>
+              <input type="text" id="ficha-pot-size" value="${escMaster(plant.potSize || '')}" placeholder="Ex: 25 cm, oval" class="${inputCls}" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="${labelCls}">Estilo</label>
+              <select id="ficha-style" class="${inputCls}">${fichaSelectOptions(PLANT_STYLES, plant.style || '', 'Não informado')}</select>
+            </div>
+            <div>
+              <label class="${labelCls}">Origem</label>
+              <select id="ficha-origin" class="${inputCls}">${fichaSelectOptions(PLANT_ORIGINS, plant.origin || '', 'Não informada')}</select>
+            </div>
+          </div>
+          <div>
+            <label class="${labelCls}">Data de aquisição</label>
+            <input type="date" id="ficha-acquired-at" value="${escMaster(plant.acquiredAt || '')}" class="${inputCls}" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-terra text-[#1a1a1a] text-sm font-semibold shadow-sm hover:bg-terra-dark transition">Salvar ficha</button>
+        </form>`;
+      openModal('modal-plant-ficha');
+    }
+
+    function savePlantFicha(event, plantId) {
+      event.preventDefault();
+      const plant = state.bonsais.find(b => b.id === plantId);
+      if (!plant) return;
+      const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      plant.ageYears = parseNumBR(val('ficha-age-years'));
+      plant.heightCm = parseNumBR(val('ficha-height-cm'));
+      plant.potMaterial = val('ficha-pot-material');
+      plant.potSize = val('ficha-pot-size').trim();
+      plant.style = val('ficha-style');
+      plant.origin = val('ficha-origin');
+      plant.acquiredAt = val('ficha-acquired-at');
+      // Mantém os campos antigos coerentes (compatibilidade)
+      if (plant.ageYears !== null) plant.age = `${String(plant.ageYears).replace('.', ',')} anos`;
+      const potLabel = [plant.potMaterial, plant.potSize].filter(Boolean).join(' · ');
+      if (potLabel) plant.pot = potLabel;
+      const saved = saveState();
+      closeModal('modal-plant-ficha');
+      if (saved) showToast(`Ficha de ${plant.name} salva!`);
+      renderApp();
+    }
+
+    /* ---- Histórico de trabalhos ---- */
+    function getComparePair(plant) {
+      if (!plant || compareSelection.plantId !== plant.id || compareSelection.ids.length !== 2) return null;
+      const events = getPlantWorkHistory(plant).filter(e => compareSelection.ids.includes(e.id) && e.photo);
+      if (events.length !== 2) return null;
+      const sorted = events.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      return { before: sorted[0], after: sorted[1] };
+    }
+
+    function renderCompareHTML(plant) {
+      const pair = getComparePair(plant);
+      if (!pair) return '';
+      const side = (ev, label) => `
+        <div class="space-y-1">
+          <img src="${ev.photo}" alt="${label} — ${escMaster(ev.type)}" class="w-full h-32 object-cover rounded-xl border border-rice-subtle" />
+          <p class="text-[10px] text-center text-stone-300"><span class="font-bold text-terra-dark">${label}</span> · ${formatDateBR(ev.date)} · ${escMaster(ev.type)}</p>
+        </div>`;
+      return `
+        <div class="p-3 rounded-2xl bg-rice border border-terra/30 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-moss-dark">🔀 Antes × Depois</p>
+            <button onclick="clearCompare()" class="text-[11px] font-semibold text-terra-dark underline">Limpar comparação</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">${side(pair.before, 'Antes')}${side(pair.after, 'Depois')}</div>
+          <div class="compare-slider-wrap">
+            <img src="${pair.after.photo}" alt="Depois — ${formatDateBR(pair.after.date)}" />
+            <div id="compare-before-wrap" class="compare-before"><img src="${pair.before.photo}" alt="Antes — ${formatDateBR(pair.before.date)}" /></div>
+            <div id="compare-handle" class="compare-handle"></div>
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-bold">Antes · ${formatDateBR(pair.before.date)}</span>
+            <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-bold">Depois · ${formatDateBR(pair.after.date)}</span>
+          </div>
+          <input type="range" min="0" max="100" value="50" oninput="setCompareSlider(this.value)" class="compare-range w-full" aria-label="Deslizar comparação antes e depois" />
+          <p class="text-[10px] text-stone-400 text-center">Deslize para revelar a foto antiga ou a nova.</p>
+        </div>`;
+    }
+
+    function setCompareSlider(value) {
+      const pct = Math.max(0, Math.min(100, parseNumBR(value) || 0));
+      const wrap = document.getElementById('compare-before-wrap');
+      const handle = document.getElementById('compare-handle');
+      if (wrap) wrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+      if (handle) handle.style.left = pct + '%';
+    }
+
+    function toggleComparePhoto(plantId, eventId) {
+      if (compareSelection.plantId !== plantId) compareSelection = { plantId, ids: [] };
+      const idx = compareSelection.ids.indexOf(eventId);
+      if (idx >= 0) compareSelection.ids.splice(idx, 1);
+      else {
+        if (compareSelection.ids.length >= 2) compareSelection.ids.shift();
+        compareSelection.ids.push(eventId);
+      }
+      renderApp();
+    }
+
+    function clearCompare() {
+      compareSelection = { plantId: null, ids: [] };
+      renderApp();
+    }
+
+    function renderWorkHistoryCard(plant) {
+      const events = getPlantWorkHistory(plant);
+      const photoEvents = events.filter(e => e.photo);
+      const selectedCount = compareSelection.plantId === plant.id ? compareSelection.ids.length : 0;
+      const eventsHTML = events.length === 0
+        ? `<p class="text-xs text-stone-400 py-2">Nenhum trabalho registrado ainda. Registre podas, transplantes, aramações e fotos para acompanhar a evolução da árvore.</p>`
+        : events.map(ev => {
+            const isSelected = compareSelection.plantId === plant.id && compareSelection.ids.includes(ev.id);
+            return `
+            <div class="p-3 rounded-2xl bg-rice border ${isSelected ? 'border-terra' : 'border-rice-subtle'} space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-terra-light text-terra-dark text-[10px] font-semibold">${WORK_EVENT_ICONS[ev.type] || '📝'} ${escMaster(ev.type)}</span>
+                <span class="text-[10px] text-stone-400">${formatDateBR(ev.date)}</span>
+              </div>
+              ${ev.photo ? `<img src="${ev.photo}" alt="${escMaster(ev.type)} em ${formatDateBR(ev.date)}" class="w-full h-36 object-cover rounded-xl border border-rice-subtle" />` : ''}
+              ${ev.description ? `<p class="text-xs text-stone-300 leading-relaxed">${escMaster(ev.description)}</p>` : ''}
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                ${ev.photo ? `<button onclick="toggleComparePhoto('${plant.id}', '${ev.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] font-semibold ${isSelected ? 'bg-terra text-[#1a1a1a]' : 'bg-[#1f1f1f] border border-rice-subtle text-stone-200'}">${isSelected ? '✓ Na comparação' : '🔀 Comparar'}</button>` : ''}
+                <button onclick="openWorkEventEditor('${plant.id}', '${ev.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#1f1f1f] border border-rice-subtle text-stone-200 text-[10px] font-semibold">✏️ Editar</button>
+                <button onclick="deleteWorkEvent('${plant.id}', '${ev.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#3a1a1a] border border-[#dc2626]/40 text-[#f87171] text-[10px] font-semibold">Excluir</button>
+              </div>
+            </div>`;
+          }).join('');
+      return `
+        <div class="bg-[#1f1f1f] rounded-3xl p-4 border border-rice-subtle shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-moss-dark">🛠️ Histórico de trabalhos</h3>
+              <p class="text-[10px] text-stone-400">${events.length} ${events.length === 1 ? 'registro' : 'registros'}${photoEvents.length >= 2 ? ' · toque em Comparar em 2 fotos para ver antes × depois' : ''}${selectedCount === 1 ? ' · 1 foto escolhida, escolha mais uma' : ''}</p>
+            </div>
+            <button onclick="openWorkEventEditor('${plant.id}', '')" class="px-3 py-1.5 rounded-full bg-terra text-[#1a1a1a] text-[11px] font-semibold shrink-0 hover:bg-terra-dark transition">+ Novo trabalho</button>
+          </div>
+          ${renderCompareHTML(plant)}
+          <div class="space-y-2.5">${eventsHTML}</div>
+        </div>`;
+    }
+
+    function workPhotoPreviewHTML() {
+      if (!workEventForm.photo) {
+        return `<p class="text-[11px] text-stone-400 py-2">Nenhuma foto anexada (opcional). A foto é reduzida para no máximo 800 px antes de salvar.</p>`;
+      }
+      return `
+        <img src="${workEventForm.photo}" alt="Foto do trabalho" class="w-full h-36 object-cover rounded-xl border border-rice-subtle" />
+        <button type="button" onclick="removeWorkPhoto()" class="mt-2 px-3 py-1.5 rounded-lg bg-[#3a1a1a] border border-[#dc2626]/40 text-[#f87171] text-[11px] font-semibold">Remover foto</button>`;
+    }
+
+    function openWorkEventEditor(plantId, eventId) {
+      const plant = state.bonsais.find(b => b.id === plantId);
+      if (!plant) return;
+      const existing = eventId ? (plant.workHistory || []).find(e => e.id === eventId) : null;
+      workEventForm = { plantId, eventId: existing ? existing.id : null, photo: existing ? (existing.photo || '') : '', photoChanged: false };
+      const inputCls = 'w-full px-3 py-2.5 rounded-xl bg-[#1f1f1f] border border-rice-subtle text-sm focus:outline-none focus:border-terra';
+      const labelCls = 'block text-xs font-medium text-stone-300 mb-1';
+      document.getElementById('modal-work-event-content').innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-moss-dark">${existing ? 'Editar trabalho' : 'Novo trabalho'} — ${escMaster(plant.name)}</h3>
+          <button onclick="closeModal('modal-work-event')" class="w-8 h-8 rounded-full bg-rice-subtle flex items-center justify-center text-stone-300 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveWorkEvent(event)" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="${labelCls}">Data</label>
+              <input type="date" id="work-date" required value="${existing ? existing.date : todayKey()}" class="${inputCls}" />
+            </div>
+            <div>
+              <label class="${labelCls}">Tipo de trabalho</label>
+              <select id="work-type" class="${inputCls}">
+                ${WORK_EVENT_TYPES.map(t => `<option value="${t}" ${existing && existing.type === t ? 'selected' : ''}>${WORK_EVENT_ICONS[t]} ${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="${labelCls}">Descrição</label>
+            <textarea id="work-description" rows="3" placeholder="O que foi feito? Ex: poda de condução, troca de substrato 2:1:1..." class="${inputCls} resize-none">${existing ? escMaster(existing.description) : ''}</textarea>
+          </div>
+          <div>
+            <label class="${labelCls}">Foto (opcional)</label>
+            <label class="cursor-pointer block py-2.5 px-3 rounded-xl bg-rice hover:bg-rice-subtle text-moss-dark text-xs font-semibold text-center transition border border-rice-subtle">
+              📷 Escolher foto
+              <input type="file" accept="image/*" class="hidden" onchange="handleWorkPhoto(event)" />
+            </label>
+            <div id="work-photo-preview" class="mt-2">${workPhotoPreviewHTML()}</div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-terra text-[#1a1a1a] text-sm font-semibold shadow-sm hover:bg-terra-dark transition">${existing ? 'Salvar alterações' : 'Adicionar ao histórico'}</button>
+        </form>`;
+      openModal('modal-work-event');
+    }
+
+    // Comprime a imagem para no máximo ~800 px no maior lado, JPEG ~0,8.
+    function compressImageDataUri(dataUri, callback) {
+      try {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxSide = 800;
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { callback(dataUri); return; }
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.8));
+          } catch (e) { callback(dataUri); }
+        };
+        img.onerror = () => callback(dataUri);
+        img.src = dataUri;
+      } catch (e) { callback(dataUri); }
+    }
+
+    function handleWorkPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        compressImageDataUri(String(e.target.result || ''), compressed => {
+          workEventForm.photo = compressed;
+          workEventForm.photoChanged = true;
+          const preview = document.getElementById('work-photo-preview');
+          if (preview) preview.innerHTML = workPhotoPreviewHTML();
+          showToast('Foto pronta para salvar');
+        });
+      };
+      reader.onerror = () => showToast('Não consegui ler essa foto. Tente outra imagem.', '⚠️');
+      reader.readAsDataURL(file);
+    }
+
+    function removeWorkPhoto() {
+      workEventForm.photo = '';
+      workEventForm.photoChanged = true;
+      const preview = document.getElementById('work-photo-preview');
+      if (preview) preview.innerHTML = workPhotoPreviewHTML();
+    }
+
+    function isQuotaError(e) {
+      return !!e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+    }
+
+    // Insere/atualiza um trabalho e persiste. Se o armazenamento estiver cheio
+    // por causa da foto, salva o evento sem a foto em vez de perder o registro.
+    function upsertWorkEvent(plantId, data) {
+      const plant = state.bonsais.find(b => b.id === plantId);
+      if (!plant) return { ok: false, error: 'Planta não encontrada' };
+      if (!Array.isArray(plant.workHistory)) plant.workHistory = [];
+      const ev = normalizeWorkEvent(data);
+      const idx = plant.workHistory.findIndex(e => e.id === ev.id);
+      if (idx >= 0) plant.workHistory[idx] = ev;
+      else plant.workHistory.unshift(ev);
+      try {
+        persistState();
+        return { ok: true, event: ev, photoDropped: false };
+      } catch (e) {
+        if (isQuotaError(e) && ev.photo) {
+          ev.photo = '';
+          try {
+            persistState();
+            return { ok: true, event: ev, photoDropped: true };
+          } catch (e2) {
+            return { ok: false, event: ev, photoDropped: true, quota: true, error: 'Armazenamento cheio' };
+          }
+        }
+        return { ok: false, event: ev, quota: isQuotaError(e), error: 'Falha ao salvar' };
+      }
+    }
+
+    function saveWorkEvent(event) {
+      event.preventDefault();
+      const plant = state.bonsais.find(b => b.id === workEventForm.plantId);
+      if (!plant) return;
+      const dateEl = document.getElementById('work-date');
+      const typeEl = document.getElementById('work-type');
+      const descEl = document.getElementById('work-description');
+      const result = upsertWorkEvent(plant.id, {
+        id: workEventForm.eventId || undefined,
+        date: dateEl ? dateEl.value : todayKey(),
+        type: typeEl ? typeEl.value : 'Outro',
+        description: descEl ? descEl.value.trim() : '',
+        photo: workEventForm.photo || ''
+      });
+      closeModal('modal-work-event');
+      if (result.ok && result.photoDropped) {
+        showToast('⚠️ Armazenamento cheio: trabalho salvo SEM a foto. Exporte um backup ou apague fotos antigas e tente anexar de novo.', '⚠️');
+      } else if (result.ok) {
+        showToast('Trabalho registrado no histórico!');
+      } else {
+        showToast('⚠️ Não consegui salvar: armazenamento cheio. Exporte um backup e apague fotos antigas do histórico.', '⚠️');
+      }
+      renderApp();
+    }
+
+    function deleteWorkEvent(plantId, eventId) {
+      const plant = state.bonsais.find(b => b.id === plantId);
+      if (!plant || !Array.isArray(plant.workHistory)) return;
+      const ev = plant.workHistory.find(e => e.id === eventId);
+      if (!ev) return;
+      const ask = (typeof confirm === 'function') ? confirm : () => true;
+      if (!ask(`Excluir o registro "${ev.type}" de ${formatDateBR(ev.date)} do histórico de ${plant.name}?`)) return;
+      plant.workHistory = plant.workHistory.filter(e => e.id !== eventId);
+      compareSelection.ids = compareSelection.ids.filter(id => id !== eventId);
+      saveState();
+      showToast('Registro excluído', '🗑️');
+      renderApp();
+    }
+
+    /* ===========================
+       11. CALCULADORAS DE BANCADA
+       (seção dentro da aba Espécies: a barra inferior já tem 7 botões e um
+        oitavo apertaria os rótulos no mobile; o acesso fica no topo do Guia)
+       =========================== */
+    let especiesSubView = 'guia'; // 'guia' | 'calculadoras' (volátil)
+    let calcState = {
+      mix: { category: 'Conífera', volume: '2', porte: 'auto' },
+      dil: { type: 'adubo', mode: 'ml', conc: '5', ratio: '100', finalVol: '2' },
+      pot: { height: '30', trunk: '', canopy: '', style: 'vertical-informal' }
+    };
+
+    function goCalculadoras() {
+      especiesSubView = 'calculadoras';
+      state.activeTab = 'especies';
+      saveState();
+      renderApp();
+      const main = document.getElementById('app-content');
+      if (main) main.scrollTop = 0;
+    }
+
+    function goEspeciesGuia() {
+      especiesSubView = 'guia';
+      renderApp();
+    }
+
+    function fmtNumBR(n, decimals) {
+      const d = (decimals === undefined) ? 1 : decimals;
+      return Number(n).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    }
+
+    /* ---- 1) Mistura de substrato ---- */
+    const SUBSTRATE_RECIPES = {
+      'Conífera':     { akadama: 30, pomes: 30, kiryuzuna: 30, areia: 10, note: 'Coníferas pedem drenagem forte e raízes oxigenadas: kiryuzuna em dose alta e akadama moderada.' },
+      'Caducifólia':  { akadama: 40, pomes: 30, kiryuzuna: 20, areia: 10, note: 'Caducifólias gostam de um pouco mais de retenção para sustentar a brotação, sem encharcar.' },
+      'Tropical':     { akadama: 50, pomes: 25, kiryuzuna: 10, areia: 15, note: 'Tropicais bebem mais água: akadama em dose alta segura a umidade entre regas.' },
+      'Frutífera':    { akadama: 40, pomes: 25, kiryuzuna: 20, areia: 15, note: 'Frutíferas consomem água e nutrientes na frutificação: retenção média com boa drenagem.' },
+      'Florífera':    { akadama: 45, pomes: 30, kiryuzuna: 15, areia: 10, note: 'Floríferas (azaleia, buganvília...) preferem umidade constante e substrato levemente ácido — akadama ajuda.' }
+    };
+
+    function calcSubstrateMix(category, volumeL, porte) {
+      const recipe = SUBSTRATE_RECIPES[category] || SUBSTRATE_RECIPES['Caducifólia'];
+      const vol = parseNumBR(volumeL);
+      if (!vol || vol <= 0) return null;
+      const defs = [
+        ['Akadama', recipe.akadama],
+        ['Pedra-pomes', recipe.pomes],
+        ['Kiryuzuna', recipe.kiryuzuna],
+        ['Areia grossa', recipe.areia]
+      ];
+      const items = defs.map(([name, pct]) => {
+        const liters = vol * pct / 100;
+        return { name, pct, liters, cups: liters * 1000 / 240 };
+      });
+      let granulometry;
+      const p = porte || 'auto';
+      if (p === 'shohin' || (p === 'auto' && vol <= 0.5)) granulometry = '1–3 mm (fina, para shohin e vasos pequenos)';
+      else if (p === 'grande' || (p === 'auto' && vol > 3)) granulometry = '3–7 mm (média; camada de drenagem mais grossa no fundo)';
+      else granulometry = '2–5 mm (padrão para a maioria dos vasos)';
+      return { category, volumeL: vol, items, granulometry, note: recipe.note, totalPct: items.reduce((a, i) => a + i.pct, 0) };
+    }
+
+    function mixResultHTML(r) {
+      if (!r) return `<p class="text-xs text-[#f87171]">Informe um volume de vaso válido em litros (ex: 2).</p>`;
+      const rows = r.items.map(i => `
+        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-rice-subtle/60 last:border-0">
+          <span class="text-xs font-semibold text-moss-dark">${i.name}</span>
+          <span class="text-xs text-stone-300 text-right">${i.pct}% · <span class="font-bold text-terra-dark">${fmtNumBR(i.liters, 2)} L</span> · ≈ ${fmtNumBR(i.cups, 1)} xíc.</span>
+        </div>`).join('');
+      return `
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-moss-dark">Mistura para ${escMaster(r.category)} — vaso de ${fmtNumBR(r.volumeL, 1)} L</p>
+          <div>${rows}</div>
+          <p class="text-[11px] text-stone-300">Granulometria sugerida: <span class="font-semibold text-terra-dark">${escMaster(r.granulometry)}</span>. Peneire o pó fino antes de misturar.</p>
+          <p class="text-[11px] text-stone-400 leading-relaxed">${escMaster(r.note)} 1 xícara ≈ 240 ml. Faça um pouco a mais (5–10%) para completar após a acomodação.</p>
+        </div>`;
+    }
+
+    function runMixCalc() {
+      const cat = document.getElementById('calc-mix-category');
+      const vol = document.getElementById('calc-mix-volume');
+      const porte = document.getElementById('calc-mix-porte');
+      calcState.mix = { category: cat ? cat.value : 'Conífera', volume: vol ? vol.value : '', porte: porte ? porte.value : 'auto' };
+      const box = document.getElementById('calc-mix-result');
+      if (box) box.innerHTML = mixResultHTML(calcSubstrateMix(calcState.mix.category, calcState.mix.volume, calcState.mix.porte));
+    }
+
+    function clearMixCalc() {
+      calcState.mix = { category: 'Conífera', volume: '2', porte: 'auto' };
+      renderApp();
+    }
+
+    /* ---- 2) Diluição ---- */
+    const DILUTION_WARNINGS = {
+      adubo: [
+        'Siga sempre a dose do rótulo do fabricante; na dúvida, use menos, nunca mais.',
+        'Não adube planta recém-transplantada, doente ou com substrato seco: regue antes.',
+        'Excesso de adubo saliniza o substrato e queima raízes finas.',
+        'Use luvas e guarde o produto longe de crianças e animais.'
+      ],
+      calda: [
+        'Use luvas e óculos de proteção; a calda sulfocálcica é corrosiva e tem cheiro forte.',
+        'NÃO aplique em folhas de caducifólias na brotação: queima folhas e gemas. O uso clássico é em madeira morta (jin/shari) e, diluída, na dormência.',
+        'Não misture com óleos (mineral, neem etc.) e respeite um intervalo de semanas entre aplicações.',
+        'Não aplique sob sol forte ou calor; prefira fim de tarde e teste antes num galho discreto.',
+        'Mantenha longe de crianças, animais e alimentos; não reutilize a sobra guardada por muito tempo.'
+      ]
+    };
+
+    // mode 'ml': conc = ml de produto por litro. mode 'ratio': 1:X = 1 parte de produto no total de X partes.
+    function calcDilution(type, mode, concMlPerL, ratioX, finalVolL) {
+      const finalVol = parseNumBR(finalVolL);
+      if (!finalVol || finalVol <= 0) return null;
+      let conc;
+      if (mode === 'ratio') {
+        const x = parseNumBR(ratioX);
+        if (!x || x <= 1) return null;
+        conc = 1000 / x;
+      } else {
+        conc = parseNumBR(concMlPerL);
+        if (!conc || conc <= 0) return null;
+      }
+      const productMl = conc * finalVol;
+      const waterMl = Math.max(0, finalVol * 1000 - productMl);
+      return {
+        type, mode, concMlPerL: conc, finalVolL: finalVol,
+        productMl, waterMl, waterL: waterMl / 1000,
+        warnings: DILUTION_WARNINGS[type] || DILUTION_WARNINGS.adubo
+      };
+    }
+
+    function dilutionResultHTML(r) {
+      if (!r) return `<p class="text-xs text-[#f87171]">Confira os valores: concentração (ml/L) ou razão 1:X e volume final em litros devem ser maiores que zero.</p>`;
+      const typeLabel = r.type === 'calda' ? 'Calda sulfocálcica' : 'Adubo líquido';
+      return `
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-moss-dark">${typeLabel} — preparar ${fmtNumBR(r.finalVolL, 1)} L</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-3 rounded-2xl bg-rice border border-rice-subtle text-center">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Produto</p>
+              <p class="text-base font-bold text-terra-dark">${fmtNumBR(r.productMl, r.productMl < 10 ? 1 : 0)} ml</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-rice border border-rice-subtle text-center">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Água</p>
+              <p class="text-base font-bold text-terra-dark">${fmtNumBR(r.waterL, 2)} L</p>
+              <p class="text-[10px] text-stone-400">≈ ${fmtNumBR(r.waterMl, 0)} ml</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-stone-300">Concentração final: ${fmtNumBR(r.concMlPerL, 1)} ml/L. Coloque metade da água, adicione o produto, misture e complete até ${fmtNumBR(r.finalVolL, 1)} L.</p>
+          <div class="p-3 rounded-2xl bg-[#3a1a1a] border border-[#dc2626]/30">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#f87171] mb-1">⚠️ Segurança</p>
+            <ul class="space-y-1">${r.warnings.map(w => `<li class="text-[11px] text-stone-200 leading-relaxed">• ${escMaster(w)}</li>`).join('')}</ul>
+          </div>
+        </div>`;
+    }
+
+    function runDilCalc() {
+      const get = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      calcState.dil = { type: get('calc-dil-type'), mode: get('calc-dil-mode'), conc: get('calc-dil-conc'), ratio: get('calc-dil-ratio'), finalVol: get('calc-dil-final') };
+      const box = document.getElementById('calc-dil-result');
+      if (box) box.innerHTML = dilutionResultHTML(calcDilution(calcState.dil.type, calcState.dil.mode, calcState.dil.conc, calcState.dil.ratio, calcState.dil.finalVol));
+    }
+
+    function clearDilCalc() {
+      calcState.dil = { type: 'adubo', mode: 'ml', conc: '5', ratio: '100', finalVol: '2' };
+      renderApp();
+    }
+
+    /* ---- 3) Proporção do vaso ---- */
+    const POT_STYLE_LABELS = {
+      'vertical-formal': 'Vertical formal (Chokkan)',
+      'vertical-informal': 'Vertical informal (Moyogi)',
+      'cascata': 'Cascata (Kengai)',
+      'literati': 'Literati (Bunjin)',
+      'floresta': 'Floresta (Yose-ue)'
+    };
+
+    function calcPotSize(heightCm, style, trunkCm, canopyCm) {
+      const h = parseNumBR(heightCm);
+      if (!h || h <= 0) return null;
+      const canopy = parseNumBR(canopyCm);
+      const base = (canopy && canopy > 0) ? canopy : h;
+      let trunk = parseNumBR(trunkCm);
+      const trunkEstimated = !(trunk && trunk > 0);
+      if (trunkEstimated) trunk = h / 6; // proporção clássica altura:tronco ≈ 6:1
+      const round05 = v => Math.max(1, Math.round(v * 2) / 2);
+      let len, depth, widthFactor, format, explanation;
+      if (style === 'vertical-formal') {
+        len = base * 2 / 3; depth = trunk; widthFactor = 0.7;
+        format = 'Retangular ou oval sóbrio, sem esmalte para coníferas';
+        explanation = 'Regra clássica: comprimento ≈ 2/3 da altura (ou da largura da copa) e profundidade ≈ diâmetro do tronco.';
+      } else if (style === 'cascata') {
+        len = base * 0.6; depth = Math.max(1.5, trunk * 0.7); widthFactor = 0.7;
+        format = 'Redondo ou quadrado; cascatas longas pedem um pouco mais de profundidade pelo equilíbrio visual';
+        explanation = 'Comprimento ≈ 60% da referência e vaso um pouco mais raso que o do vertical, para não pesar na composição.';
+      } else if (style === 'literati') {
+        len = base * 0.5; depth = Math.max(1.2, trunk * 0.5); widthFactor = 0.65;
+        format = 'Oval bem raso ou redondo pequeno, discreto';
+        explanation = 'O literati pede vaso pequeno e raso: o destaque é o tronco esguio, não o vaso.';
+      } else if (style === 'floresta') {
+        len = base * 0.95; depth = Math.max(1.5, trunk * 0.6); widthFactor = 0.6;
+        format = 'Bandeja oval rasa e larga';
+        explanation = 'Na floresta, o vaso acompanha a largura do conjunto: bandeja larga e rasa, como uma paisagem.';
+      } else {
+        len = base * 2 / 3; depth = trunk; widthFactor = 0.75;
+        format = 'Oval ou retangular de cantos suaves';
+        explanation = 'Regra clássica: comprimento ≈ 2/3 da altura (ou da largura da copa) e profundidade ≈ diâmetro do tronco.';
+      }
+      len = round05(len);
+      return {
+        heightCm: h, style, trunkCm: trunk, trunkEstimated,
+        lengthCm: len, lengthMinCm: round05(len * 0.9), lengthMaxCm: round05(len * 1.1),
+        widthCm: round05(len * widthFactor), depthCm: round05(depth),
+        format, explanation
+      };
+    }
+
+    function potResultHTML(r) {
+      if (!r) return `<p class="text-xs text-[#f87171]">Informe a altura da árvore em cm (ex: 30).</p>`;
+      return `
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-moss-dark">Vaso para ${escMaster(POT_STYLE_LABELS[r.style] || r.style)} — árvore de ${fmtNumBR(r.heightCm, 0)} cm</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="p-3 rounded-2xl bg-rice border border-rice-subtle text-center">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Comprimento</p>
+              <p class="text-base font-bold text-terra-dark">${fmtNumBR(r.lengthCm, 1)} cm</p>
+              <p class="text-[10px] text-stone-400">${fmtNumBR(r.lengthMinCm, 1)}–${fmtNumBR(r.lengthMaxCm, 1)} cm</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-rice border border-rice-subtle text-center">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Largura</p>
+              <p class="text-base font-bold text-terra-dark">${fmtNumBR(r.widthCm, 1)} cm</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-rice border border-rice-subtle text-center">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Profundidade</p>
+              <p class="text-base font-bold text-terra-dark">${fmtNumBR(r.depthCm, 1)} cm</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-stone-300">Formato sugerido: <span class="font-semibold text-terra-dark">${escMaster(r.format)}</span>.</p>
+          <p class="text-[11px] text-stone-400 leading-relaxed">${escMaster(r.explanation)}${r.trunkEstimated ? ` Diâmetro do tronco estimado em ${fmtNumBR(r.trunkCm, 1)} cm (altura ÷ 6) — meça o tronco para refinar.` : ''} Posicione a árvore levemente fora do centro, respeitando o fluxo do tronco.</p>
+        </div>`;
+    }
+
+    function runPotCalc() {
+      const get = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      calcState.pot = { height: get('calc-pot-height'), trunk: get('calc-pot-trunk'), canopy: get('calc-pot-canopy'), style: get('calc-pot-style') };
+      const box = document.getElementById('calc-pot-result');
+      if (box) box.innerHTML = potResultHTML(calcPotSize(calcState.pot.height, calcState.pot.style, calcState.pot.trunk, calcState.pot.canopy));
+    }
+
+    function clearPotCalc() {
+      calcState.pot = { height: '30', trunk: '', canopy: '', style: 'vertical-informal' };
+      renderApp();
+    }
+
+    function renderCalculadoras(container) {
+      const inputCls = 'w-full px-3 py-2.5 rounded-xl bg-rice border border-rice-subtle text-sm focus:outline-none focus:border-terra';
+      const labelCls = 'block text-[10px] font-semibold uppercase tracking-wider text-stone-400 mb-1.5';
+      const btnCalc = 'flex-1 py-2.5 rounded-xl bg-terra text-[#1a1a1a] text-xs font-bold hover:bg-terra-dark transition';
+      const btnClear = 'px-4 py-2.5 rounded-xl bg-rice border border-rice-subtle text-stone-200 text-xs font-semibold hover:border-terra/40 transition';
+      const m = calcState.mix, d = calcState.dil, p = calcState.pot;
+      container.innerHTML = `
+        <div class="animate-fade space-y-4">
+          <div>
+            <button onclick="goEspeciesGuia()" class="text-[11px] font-semibold text-terra-dark underline">← Voltar ao Guia de Espécies</button>
+            <h2 class="text-lg font-bold text-moss-dark mt-1">🧮 Calculadoras de bancada</h2>
+            <p class="text-xs text-stone-400">Substrato, diluição e proporção de vaso — contas rápidas para o trabalho na bancada.</p>
+          </div>
+
+          <div class="bg-[#1f1f1f] rounded-3xl p-4 border border-terra/30 shadow-sm space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-moss-dark">🪴 Mistura de substrato</h3>
+              <p class="text-[11px] text-stone-400">Proporções de akadama, pedra-pomes, kiryuzuna e areia grossa por categoria da espécie.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="${labelCls}">Categoria da espécie</label>
+                <select id="calc-mix-category" class="${inputCls}">${SPECIES_CATEGORIES.map(c => `<option value="${c}" ${m.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+              </div>
+              <div>
+                <label class="${labelCls}">Volume do vaso (L)</label>
+                <input type="number" id="calc-mix-volume" min="0" step="0.1" inputmode="decimal" value="${escMaster(m.volume)}" class="${inputCls}" />
+              </div>
+            </div>
+            <div>
+              <label class="${labelCls}">Porte / granulometria</label>
+              <select id="calc-mix-porte" class="${inputCls}">
+                <option value="auto" ${m.porte === 'auto' ? 'selected' : ''}>Automático pelo volume</option>
+                <option value="shohin" ${m.porte === 'shohin' ? 'selected' : ''}>Shohin / vaso pequeno (fina)</option>
+                <option value="medio" ${m.porte === 'medio' ? 'selected' : ''}>Médio (2–5 mm)</option>
+                <option value="grande" ${m.porte === 'grande' ? 'selected' : ''}>Grande (média/grossa)</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="runMixCalc()" class="${btnCalc}">Calcular mistura</button>
+              <button onclick="clearMixCalc()" class="${btnClear}">Limpar</button>
+            </div>
+            <div id="calc-mix-result">${mixResultHTML(calcSubstrateMix(m.category, m.volume, m.porte))}</div>
+          </div>
+
+          <div class="bg-[#1f1f1f] rounded-3xl p-4 border border-rice-subtle shadow-sm space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-moss-dark">💧 Diluição</h3>
+              <p class="text-[11px] text-stone-400">Adubo líquido ou calda sulfocálcica: quanto de produto e de água para o volume final.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="${labelCls}">Tipo</label>
+                <select id="calc-dil-type" class="${inputCls}">
+                  <option value="adubo" ${d.type === 'adubo' ? 'selected' : ''}>Adubo líquido</option>
+                  <option value="calda" ${d.type === 'calda' ? 'selected' : ''}>Calda sulfocálcica</option>
+                </select>
+              </div>
+              <div>
+                <label class="${labelCls}">Como está no rótulo</label>
+                <select id="calc-dil-mode" class="${inputCls}">
+                  <option value="ml" ${d.mode === 'ml' ? 'selected' : ''}>ml por litro</option>
+                  <option value="ratio" ${d.mode === 'ratio' ? 'selected' : ''}>Razão 1:X</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="${labelCls}">Dose (ml/L)</label>
+                <input type="number" id="calc-dil-conc" min="0" step="0.1" inputmode="decimal" value="${escMaster(d.conc)}" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Razão 1:</label>
+                <input type="number" id="calc-dil-ratio" min="2" step="1" inputmode="numeric" value="${escMaster(d.ratio)}" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Volume final (L)</label>
+                <input type="number" id="calc-dil-final" min="0" step="0.1" inputmode="decimal" value="${escMaster(d.finalVol)}" class="${inputCls}" />
+              </div>
+            </div>
+            <p class="text-[10px] text-stone-500">Na razão 1:X, X é o total de partes (1:100 ≈ 10 ml/L). Preencha só o campo do modo escolhido.</p>
+            <div class="flex gap-2">
+              <button onclick="runDilCalc()" class="${btnCalc}">Calcular diluição</button>
+              <button onclick="clearDilCalc()" class="${btnClear}">Limpar</button>
+            </div>
+            <div id="calc-dil-result">${dilutionResultHTML(calcDilution(d.type, d.mode, d.conc, d.ratio, d.finalVol))}</div>
+          </div>
+
+          <div class="bg-[#1f1f1f] rounded-3xl p-4 border border-rice-subtle shadow-sm space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-moss-dark">🏺 Proporção do vaso</h3>
+              <p class="text-[11px] text-stone-400">Comprimento, largura e profundidade sugeridos pelas regras clássicas de composição.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="${labelCls}">Altura da árvore (cm)</label>
+                <input type="number" id="calc-pot-height" min="0" step="1" inputmode="decimal" value="${escMaster(p.height)}" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Estilo</label>
+                <select id="calc-pot-style" class="${inputCls}">${Object.keys(POT_STYLE_LABELS).map(k => `<option value="${k}" ${p.style === k ? 'selected' : ''}>${POT_STYLE_LABELS[k]}</option>`).join('')}</select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="${labelCls}">Diâmetro do tronco (cm, opcional)</label>
+                <input type="number" id="calc-pot-trunk" min="0" step="0.5" inputmode="decimal" value="${escMaster(p.trunk)}" placeholder="Estimado se vazio" class="${inputCls}" />
+              </div>
+              <div>
+                <label class="${labelCls}">Largura da copa (cm, opcional)</label>
+                <input type="number" id="calc-pot-canopy" min="0" step="1" inputmode="decimal" value="${escMaster(p.canopy)}" placeholder="Usa a altura se vazio" class="${inputCls}" />
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="runPotCalc()" class="${btnCalc}">Calcular vaso</button>
+              <button onclick="clearPotCalc()" class="${btnClear}">Limpar</button>
+            </div>
+            <div id="calc-pot-result">${potResultHTML(calcPotSize(p.height, p.style, p.trunk, p.canopy))}</div>
+          </div>
+        </div>`;
+    }
+
+    /* ===========================
+       12. CERTIFICADO DE TRILHA
+       =========================== */
+    function lessonsOfLevel(level, lessons) {
+      return (lessons || state.lessons).filter(l => l.level === level);
+    }
+
+    function levelProgress(level) {
+      const list = lessonsOfLevel(level);
+      const done = list.filter(l => state.completedLessonIds.includes(l.id)).length;
+      return { done, total: list.length, complete: list.length > 0 && done === list.length };
+    }
+
+    function isLevelComplete(level) {
+      return levelProgress(level).complete;
+    }
+
+    // Registra a data da primeira conclusão de cada nível. Retorna os níveis recém-liberados.
+    function ensureLevelCertificates() {
+      if (!state.levelCertificates || typeof state.levelCertificates !== 'object' || Array.isArray(state.levelCertificates)) {
+        state.levelCertificates = {};
+      }
+      const newly = [];
+      LESSON_LEVELS.forEach(level => {
+        if (isLevelComplete(level) && !state.levelCertificates[level]) {
+          state.levelCertificates[level] = todayKey();
+          newly.push(level);
+        }
+      });
+      return newly;
+    }
+
+    function earnedCertificates() {
+      ensureLevelCertificates();
+      return LESSON_LEVELS
+        .filter(level => state.levelCertificates[level])
+        .map(level => ({ level, date: state.levelCertificates[level] }));
+    }
+
+    function formatDateLongBR(iso) {
+      if (!iso) return '';
+      const d = new Date(iso + 'T12:00:00');
+      if (isNaN(d.getTime())) return formatDateBR(iso);
+      return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function renderCertificatesCard() {
+      const rows = LESSON_LEVELS.map(level => {
+        const prog = levelProgress(level);
+        const certDate = state.levelCertificates && state.levelCertificates[level];
+        if (certDate) {
+          return `
+            <button onclick="openCertificate('${level}')" class="w-full p-3 rounded-2xl bg-rice border border-terra/40 text-left hover:border-terra transition flex items-center justify-between gap-2">
+              <span>
+                <span class="block text-xs font-bold text-moss-dark">🏆 Trilha ${level}</span>
+                <span class="block text-[10px] text-stone-400">Concluída em ${formatDateBR(certDate)} · ${prog.total} aulas</span>
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-terra text-[#1a1a1a] text-[10px] font-bold shrink-0">Ver certificado</span>
+            </button>`;
+        }
+        const pct = prog.total ? Math.round(prog.done / prog.total * 100) : 0;
+        return `
+          <div class="p-3 rounded-2xl bg-rice border border-rice-subtle">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-stone-300">Trilha ${level}</span>
+              <span class="text-[10px] text-stone-400">${prog.done}/${prog.total} aulas</span>
+            </div>
+            <div class="w-full h-1.5 bg-rice-subtle rounded-full overflow-hidden mt-2">
+              <div class="h-full bg-terra rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+            <p class="text-[10px] text-stone-500 mt-1.5">Conclua todas as aulas deste nível para liberar o certificado.</p>
+          </div>`;
+      }).join('');
+      return `
+        <div class="bg-[#1f1f1f] rounded-3xl p-4 border border-terra/30 shadow-sm space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-moss-dark">🏆 Certificados de trilha</h3>
+            <p class="text-[10px] text-stone-400">Um certificado por nível concluído — toque para abrir, imprimir ou compartilhar.</p>
+          </div>
+          <div class="space-y-2">${rows}</div>
+        </div>`;
+    }
+
+    function certificateSealSVG() {
+      return `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto" role="img" aria-label="Selo do Studio Bocabello">
+          <defs><path id="cert-seal-arc" d="M 60,60 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" /></defs>
+          <circle cx="60" cy="60" r="57" fill="#dc2626" />
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#fff7ed" stroke-width="1.6" />
+          <circle cx="60" cy="60" r="31" fill="none" stroke="#fff7ed" stroke-width="1.2" />
+          <text fill="#fff7ed" font-size="9.5" font-weight="700" letter-spacing="2.2"><textPath href="#cert-seal-arc">STUDIO BOCABELLO • BONSAI • ESCOLA •</textPath></text>
+          <text x="60" y="58" text-anchor="middle" fill="#fff7ed" font-size="19" font-weight="700" font-family="Georgia, serif">SB</text>
+          <text x="60" y="73" text-anchor="middle" fill="#fff7ed" font-size="8" letter-spacing="1.5">CERTIFICADO</text>
+        </svg>`;
+    }
+
+    function certificateText(level) {
+      const name = (state.studentName || '').trim() || 'Aluno(a) do Studio Bocabello';
+      const date = formatDateLongBR(state.levelCertificates[level]);
+      const total = lessonsOfLevel(level).length;
+      return `🏆 Certificado Studio Bocabello\n\nCertificamos que ${name} concluiu a trilha ${level} do Studio Bocabello — Escola e Diário de Bonsai (${total} aulas), em ${date}.\n\nParabéns pela dedicação ao cultivo! 🌱`;
+    }
+
+    function openCertificate(level) {
+      ensureLevelCertificates();
+      if (!state.levelCertificates[level]) {
+        showToast(`A trilha ${level} ainda não foi concluída`, '🔒');
+        return;
+      }
+      const date = state.levelCertificates[level];
+      const total = lessonsOfLevel(level).length;
+      const name = (state.studentName || '').trim();
+      document.getElementById('modal-certificate-content').innerHTML = `
+        <div class="no-print flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-moss-dark">Certificado — ${level}</h3>
+          <button onclick="closeModal('modal-certificate')" class="w-8 h-8 rounded-full bg-rice-subtle flex items-center justify-center text-stone-300 font-bold">✕</button>
+        </div>
+        <div class="no-print mb-3">
+          <label class="block text-xs font-medium text-stone-300 mb-1">Nome do aluno (como sai no certificado)</label>
+          <input type="text" id="cert-student-name-input" value="${escMaster(state.studentName || '')}" oninput="saveStudentName(this.value)" placeholder="Ex: Leonardo Geraldo" class="w-full px-3.5 py-2.5 rounded-xl bg-[#1f1f1f] border border-rice-subtle text-sm focus:outline-none focus:border-terra" />
+        </div>
+        <div id="certificate-print" class="certificate-paper">
+          ${certificateSealSVG()}
+          <p class="cert-title text-[11px] font-bold tracking-[0.22em] text-[#a16207] mt-3">STUDIO BOCABELLO</p>
+          <p class="text-[11px] text-stone-500">Escola e Diário de Bonsai</p>
+          <h4 class="cert-title text-2xl font-bold mt-2">Certificado de Conclusão</h4>
+          <div class="cert-rule"></div>
+          <p class="text-sm text-stone-600">Certificamos que</p>
+          <p id="cert-student-name" class="cert-name text-xl font-bold mt-1">${escMaster(name || '________________')}</p>
+          <p class="text-sm text-stone-600 leading-relaxed mt-3">concluiu a <strong>trilha ${level}</strong> do Studio Bocabello,<br />cumprindo todas as ${total} aulas e seus quizzes de conclusão,<br />com dedicação ao estudo e à prática do bonsai.</p>
+          <p class="text-sm text-stone-600 mt-4">São Paulo, ${formatDateLongBR(date)}.</p>
+          <div class="cert-rule"></div>
+          <p class="cert-title text-sm font-semibold">Studio Bocabello</p>
+          <p class="text-[11px] text-stone-500">Escola de Bonsai — cultivo, técnica e paciência</p>
+        </div>
+        <div class="no-print grid grid-cols-2 gap-2.5 mt-4">
+          <button onclick="printCertificate()" class="py-2.5 rounded-xl bg-terra text-[#1a1a1a] text-xs font-bold hover:bg-terra-dark transition">🖨️ Imprimir / Salvar</button>
+          <button onclick="shareCertificate('${level}')" class="py-2.5 rounded-xl bg-rice border border-rice-subtle text-moss-dark text-xs font-bold hover:border-terra/40 transition">↗ Compartilhar</button>
+        </div>
+        <button onclick="closeModal('modal-certificate')" class="no-print w-full py-2.5 rounded-xl bg-[#242424] text-stone-200 text-xs font-semibold border border-rice-subtle mt-2.5">Fechar</button>`;
+      openModal('modal-certificate');
+    }
+
+    function saveStudentName(value) {
+      state.studentName = String(value || '');
+      saveState();
+      const el = document.getElementById('cert-student-name');
+      if (el) el.textContent = state.studentName.trim() || '________________';
+    }
+
+    function printCertificate() {
+      const input = document.getElementById('cert-student-name-input');
+      if (input) saveStudentName(input.value);
+      if (typeof window.print === 'function') window.print();
+    }
+
+    function shareCertificate(level) {
+      const text = certificateText(level);
+      const done = () => showToast('Texto do certificado copiado');
+      const copyFallback = () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => showToast('Não consegui copiar automaticamente', '⚠️'));
+        } else {
+          showToast('Compartilhamento não disponível neste aparelho', '⚠️');
+        }
+      };
+      if (navigator.share) {
+        navigator.share({ title: `Certificado Studio Bocabello — ${level}`, text }).catch(err => {
+          if (err && err.name === 'AbortError') return;
+          copyFallback();
+        });
+      } else {
+        copyFallback();
+      }
+    }
+
 
     // Inicialização
     populateAddSpeciesSelect();
