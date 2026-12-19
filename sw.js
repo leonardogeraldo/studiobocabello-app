@@ -1,14 +1,15 @@
 /* Studio Bocabello — service worker (PWA)
    Cache versionado: troque o sufixo (v1 -> v2...) a cada publicação
    para limpar os caches antigos no activate. */
-const CACHE_NAME = 'bocabello-v3';
+const CACHE_NAME = 'bocabello-v4';
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
-  './icone-selo-180.png'
+  './icone-selo-180.png',
+  './studio-data.json'
 ];
 
 self.addEventListener('install', event => {
@@ -72,6 +73,24 @@ function cacheFirst(event) {
   });
 }
 
+
+// Network-first: studio-data.json muda quando o Studio publica pelo painel;
+// busca sempre o novo e cai para o cache quando offline.
+function networkFirst(event) {
+  const request = event.request;
+  return fetch(request)
+    .then(response => {
+      if (response && response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    })
+    .catch(() => caches.match(request).then(cached =>
+      cached || new Response('null', { status: 404, headers: { 'Content-Type': 'application/json' } })
+    ));
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -79,6 +98,11 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   // Outros domínios (CDN, fontes, fotos do Wikimedia): deixa passar sem interceptar.
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith('/studio-data.json')) {
+    event.respondWith(networkFirst(event));
+    return;
+  }
 
   if (isHTMLRequest(request, url)) {
     event.respondWith(staleWhileRevalidate(event));
